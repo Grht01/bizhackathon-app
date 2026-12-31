@@ -146,6 +146,14 @@
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
+  // The Android app asks this when someone presses Back. False means: leave the app.
+  window.appBack = function () {
+    if (A.$('#layer').innerHTML) { if (!mustAnswer) { if (A.stopCamera) A.stopCamera(); A.closeDialog(); } return true; }
+    var p = A.path()[0], admin = document.body.className === 'admin';
+    if (!p || (admin && p === 'live')) return false;
+    if (admin) A.go('live'); else A.does.home();
+    return true;
+  };
   A.loadScript = function (src, done) {
     var s = document.createElement('script');
     s.src = src; s.onload = function () { done(null); }; s.onerror = function () { done(true); };
