@@ -1,7 +1,7 @@
 // Keeps a copy of the app on the phone so it opens without internet. Scores never pass through here.
-var CACHE = 'bizhackathon-1.0.0';
+var CACHE = 'bizhackathon-1.0.1';
 var FILES = ['./', 'index.html', 'app.css', 'config.js', 'core.js', 'evaluator.js', 'admin.js', 'start.js', 'manifest.json',
-  'vendor/jsqr.js', 'img/uiu-logo.png', 'img/icon.svg', 'fonts/sofia-sans-latin-400-normal.woff2',
+  'vendor/jsqr.js', 'img/uiu-logo.png', 'img/bizhackathon3-logo.png', 'img/icon.svg', 'fonts/sofia-sans-latin-400-normal.woff2',
   'fonts/sofia-sans-latin-600-normal.woff2', 'fonts/sofia-sans-latin-700-normal.woff2', 'fonts/sofia-sans-latin-800-normal.woff2',
   'fonts/sofia-sans-extra-condensed-latin-800-normal.woff2', 'fonts/sofia-sans-extra-condensed-latin-900-normal.woff2'];
 

@@ -9,8 +9,8 @@
   var note = '';
   A.signInScreen = function () {
     var cam = navigator.mediaDevices && navigator.mediaDevices.getUserMedia;
-    return '<main class="signin"><img src="img/uiu-logo.png" alt="United International University logo" width="176" height="160">' +
-      '<h1 class="big">BizHackathon3 scoring</h1><p class="lead">Enter the code you were given for the event.</p>' +
+    return '<main class="signin"><img class="uiu" src="img/uiu-logo.png" alt="United International University" width="132" height="120">' +
+      '<h1><img src="img/bizhackathon3-logo.png" alt="BizHackathon3 scoring" width="412" height="136"></h1><p class="lead">Enter the code you were given for the event.</p>' +
       '<form data-submit="sign-in"><label for="code">Your code</label>' +
       '<input id="code" type="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" placeholder="ABCD-2345" maxlength="12" aria-describedby="se">' +
       '<p id="se" class="error" role="alert">' + esc(note) + '</p>' +

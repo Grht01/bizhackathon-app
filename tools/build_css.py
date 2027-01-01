@@ -17,6 +17,6 @@ def rule(m):
     return light + ';' + re.sub(r'\$(\w+)', lambda k: f'var(--{k[1]})', decl)
 body = re.sub(r'[\w-]+:[^;{}]*\$\w+[^;{}]*', rule, re.sub(r'/\* Edit.*?\*/\n', '', src, flags=re.S))
 names = lambda i: ''.join(f'--{k}:{v[i]};' for k, v in COLORS.items())
-out = f'/* Made by tools/build_css.py from tools/app.src.css. Do not edit here. */\n:root{{{names(0)}color-scheme:light}}\n@media(prefers-color-scheme:dark){{:root{{{names(1)}color-scheme:dark}}}}\n' + body
+out = f'/* Made by tools/build_css.py from tools/app.src.css. Do not edit here. */\n:root{{{names(0)}color-scheme:light}}\n@media(prefers-color-scheme:dark){{:root{{{names(1)}color-scheme:dark}}}}\n/* The sign-in page stays white, because the event logo is dark blue. */\nhtml.plain{{{names(0)}color-scheme:light}}\n' + body
 assert '$' not in out
 (ROOT / 'app.css').write_text(out)
