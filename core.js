@@ -58,7 +58,6 @@
   };
 
   // ------------------------------------------------------------ routing: #/score/ID and so on
-  A.routes = {};
   A.path = function () { return (location.hash || '#/').replace(/^#\/?/, '').split('/'); };
   A.go = function (path) { if (location.hash === '#/' + path) A.route(); else location.hash = '#/' + path; };
   A.route = function () {
@@ -77,6 +76,9 @@
     var focus = document.activeElement && document.activeElement.getAttribute && document.activeElement.getAttribute('data-key');
     shown = html;
     A.$('#app').innerHTML = html;
+    A.$('#tip').className = '';
+    glide();
+    if (force) { var box = A.$('#app'); box.className = ''; box.offsetWidth; box.className = 'enter'; }
     if (focus && !force) { var el = A.$('[data-key="' + focus + '"]'); if (el) el.focus(); }
     if (force) { var h = A.$('#app h1'); if (h) { h.setAttribute('tabindex', '-1'); try { h.focus({ preventScroll: true }); } catch (e) { /* old browser */ } } }
   };
@@ -106,7 +108,8 @@
   var toastTimer;
   A.toast = function (text, bad) {
     var t = A.$('#toast');
-    t.textContent = text;
+    t.innerHTML = A.i(bad ? 'triangle-alert' : 'circle-check', 20) + '<span></span>';
+    t.lastChild.textContent = text;
     t.className = 'on' + (bad ? ' bad' : '');
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () { t.className = ''; }, bad ? 7000 : 3500);
@@ -119,7 +122,7 @@
       '<h2 id="dt">' + A.esc(o.title) + '</h2>' + (o.text ? '<p>' + A.esc(o.text) + '</p>' : '') + (o.html || '') +
       (o.field ? '<label for="df">' + A.esc(o.field) + '</label><input id="df" autocomplete="off">' : '') +
       '<p id="de" class="error" role="alert"></p><div class="row end">' +
-      (o.cancel === false ? '' : '<button type="button" class="btn quiet" data-do="dialog-close">' + A.esc(o.cancel || 'Cancel') + '</button>') +
+      (o.cancel === false ? '' : '<button type="button" class="btn line" data-do="dialog-close">' + A.esc(o.cancel || 'Cancel') + '</button>') +
       '<button type="submit" class="btn' + (o.danger ? ' danger' : '') + '">' + A.esc(o.ok || 'OK') + '</button></div></form></div>';
     A.does['dialog-ok'] = function (form) {
       var f = A.$('#df', form);
@@ -146,12 +149,20 @@
       else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
   });
+  // The admin menu on small screens slides in from the side.
+  A.menuOpen = function () { return / menu-open/.test(document.body.className); };
+  A.does.menu = function () {
+    var open = !A.menuOpen();
+    document.body.className = document.body.className.replace(' menu-open', '') + (open ? ' menu-open' : '');
+    var el = A.$(open ? '.side a[aria-current]' : '.burger'); if (el) el.focus();
+  };
   // The Android app asks this when someone presses Back. False means: leave the app.
   window.appBack = function () {
     if (A.$('#layer').innerHTML) { if (!mustAnswer) { if (A.stopCamera) A.stopCamera(); A.closeDialog(); } return true; }
-    var p = A.path()[0], admin = document.body.className === 'admin';
-    if (!p || (admin && p === 'live')) return false;
-    if (admin) A.go('live'); else A.does.home();
+    if (A.menuOpen()) { A.does.menu(); return true; }
+    var p = A.path()[0], admin = A.get('role') === 'admin' && A.get('token');
+    if (!p || (admin && p === 'overview')) return false;
+    if (admin) A.go('overview'); else A.does.home();
     return true;
   };
   A.loadScript = function (src, done) {
@@ -160,11 +171,43 @@
     document.head.appendChild(s);
   };
 
-  // ------------------------------------------------------------ icons
-  A.icon = {
-    done: '<svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path class="ok-fill" d="M2 1h16v9a8 8 0 0 1-16 0z"></path><path class="ok-tick" d="M6 9.2l2.8 2.8L14 6.6" fill="none" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
-    back: '<svg class="ic" width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4L6.5 10l6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"></path></svg>',
-    qr: '<svg class="ic" width="22" height="22" viewBox="0 0 22 22" aria-hidden="true"><path d="M2 7V2h5M15 2h5v5M20 15v5h-5M7 20H2v-5M7 7h3v3H7zM12 7h3v3h-3zM7 12h3v3H7zM12.500 12.500h2.500v2.500" fill="none" stroke="currentColor" stroke-width="2"></path></svg>'
+  // ------------------------------------------------------------ small building blocks used by every screen
+  A.i = function (name, size, after) {
+    return '<svg class="i' + (after ? ' after' : '') + '" width="' + (size || 20) + '" height="' + (size || 20) + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + window.ICONS[name] + '</svg>';
+  };
+  A.badge = function (kind, icon, text) { return '<span class="badge ' + kind + '">' + (icon ? A.i(icon, 14) : '') + A.esc(text) + '</span>'; };
+  // A progress bar that glides from its last value. key: a name that stays the same between refreshes.
+  A.meter = function (key, done, all, label, kind) {
+    var v = all ? Math.round(done / all * 100) : 0;
+    return '<div class="meter ' + (kind || '') + '" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + v + '" aria-label="' + A.esc(label) + '"><i data-w="' + v + '" data-m="' + key + '"></i></div>';
+  };
+  var last = {};
+  A.glide = glide;
+  function glide() {
+    A.all('[data-w]').forEach(function (el) {
+      var k = el.getAttribute('data-m'), to = el.getAttribute('data-w');
+      el.style.width = (last[k] === undefined ? to : last[k]) + '%';
+      if (last[k] !== undefined && last[k] !== to) { el.offsetWidth; el.style.width = to + '%'; }
+      last[k] = to;
+    });
+  }
+  A.person = function (name) {   // the letters in a round profile mark
+    var w = String(name || '').trim().split(/\s+/);
+    return A.esc(((w[0] || '').charAt(0) + (w.length > 1 ? w[w.length - 1].charAt(0) : '')).toUpperCase());
   };
   A.levels = ['Excellent', 'Good', 'Fair', 'Weak'];
+  A.roles = { academic: ['Academic', 'Academics'], mentor: ['Mentor', 'Mentors'], volunteer: ['Volunteer', 'Volunteers'], admin: ['Administrator', 'Administrators'], student: ['Student group', 'Student groups'] };
+
+  // ------------------------------------------------------------ a small label beside the pointer, for charts
+  function tip(e) {
+    var el = e.target, t = A.$('#tip');
+    while (el && el !== document) { if (el.getAttribute && el.getAttribute('data-tip')) break; el = el.parentNode; }
+    if (!el || el === document) { t.className = ''; return; }
+    t.textContent = el.getAttribute('data-tip'); t.className = 'on';
+    var r = el.getBoundingClientRect(), x = r.left + r.width / 2 - t.offsetWidth / 2;
+    t.style.left = Math.max(8, Math.min(x, window.innerWidth - t.offsetWidth - 8)) + 'px';
+    t.style.top = Math.max(8, r.top - t.offsetHeight - 8) + 'px';
+  }
+  document.addEventListener('mouseover', tip);
+  document.addEventListener('focusin', tip);
 })();

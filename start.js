@@ -8,8 +8,7 @@
     if (!A.get('token')) html = A.signInScreen();
     else if (A.get('role') === 'admin') html = A.adminScreen();
     else html = A.evaluatorScreen();
-    document.documentElement.className = A.get('token') ? '' : 'plain';
-    document.body.className = A.get('token') && A.get('role') === 'admin' ? 'admin' : '';
+    document.body.className = (A.get('token') && A.get('role') === 'admin' ? 'admin' : 'phone') + (!force && A.menuOpen() ? ' menu-open' : '');
     A.show(html, force, poll);
   };
 

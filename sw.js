@@ -1,9 +1,9 @@
 // Keeps a copy of the app on the phone so it opens without internet. Scores never pass through here.
-var CACHE = 'bizhackathon-1.0.1';
-var FILES = ['./', 'index.html', 'app.css', 'config.js', 'core.js', 'evaluator.js', 'admin.js', 'start.js', 'manifest.json',
-  'vendor/jsqr.js', 'img/uiu-logo.png', 'img/bizhackathon3-logo.png', 'img/icon.svg', 'fonts/sofia-sans-latin-400-normal.woff2',
-  'fonts/sofia-sans-latin-600-normal.woff2', 'fonts/sofia-sans-latin-700-normal.woff2', 'fonts/sofia-sans-latin-800-normal.woff2',
-  'fonts/sofia-sans-extra-condensed-latin-800-normal.woff2', 'fonts/sofia-sans-extra-condensed-latin-900-normal.woff2'];
+var CACHE = 'bizhackathon-2.0.0';
+var FILES = ['./', 'index.html', 'app.css', 'config.js', 'icons.js', 'core.js', 'evaluator.js', 'admin.js', 'start.js', 'manifest.json',
+  'vendor/jsqr.js', 'vendor/qrcode.js', 'img/logo.png', 'img/logo-light.png', 'img/uiu-logo.png', 'img/favicon.png',
+  'fonts/inter-latin-400-normal.woff2', 'fonts/inter-latin-500-normal.woff2', 'fonts/inter-latin-600-normal.woff2',
+  'fonts/inter-latin-700-normal.woff2', 'fonts/inter-latin-800-normal.woff2'];
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); }));

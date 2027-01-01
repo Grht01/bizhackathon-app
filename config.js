@@ -3,5 +3,5 @@
 window.CONFIG = {
   url: 'https://pfxczqjrbufpoichckka.supabase.co',
   key: 'sb_publishable_uDOJU5_KBwTqXe24_pY11A_o1BDPsM8',
-  version: '1.0.1'
+  version: '2.0.0'
 };
